@@ -1,0 +1,853 @@
+\documentclass[12pt]{article}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{enumitem}
+\usepackage{multicol}
+\usepackage[margin=1in]{geometry}
+\usepackage{subcaption} 
+\usepackage{array}      % for better table formatting
+\usepackage{url}        % for \url
+\usepackage{float}      % for [H] placement
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{setspace}
+\setstretch{1.15}
+
+\title{
+  \textbf{Human Activity Recognition Using Smartphone Sensors}\\[0.5em]
+  \large MTH443 Course Project
+}
+\author{
+  Rishikesh Dargad (220891) \\
+  Sameer Verma (220949) \\
+  Tanya Chhabra (231080099) \\
+  Ankita Goyal (231080016)
+}
+\date{Course Instructor: Prof. Amit Mitra\\[0.5em]23 April 2025}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\newpage
+
+\tableofcontents
+\newpage
+
+
+\section{Dataset Description}
+
+The \textbf{Human Activity Recognition (HAR)} database is built from recordings of 30 subjects performing daily activities while carrying a smartphone with embedded inertial sensors.\\
+\noindent\textbf{Dataset Link:} \url{https://www.kaggle.com/datasets/uciml/human-activity-recognition-with-smartphones}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|>{\centering\arraybackslash}p{3cm}|>{\centering\arraybackslash}p{14cm}|}
+\hline
+\textbf{Attribute} & \textbf{Description} \\
+\hline
+Participants & 30 volunteers aged between 19 and 48 years \\
+\hline
+Equipment & A Samsung Galaxy S II smartphone was used, worn on the waist, with an accelerometer and gyroscope. \\
+\hline
+Sensor & The experiments were video-recorded, and the data was manually labeled. \\
+\hline
+Activities & WALKING, WALKING\_UPSTAIRS, WALKING\_DOWNSTAIRS, SITTING, STANDING, LAYING \\
+\hline
+Labeling & The experiments were video-recorded, and the data was manually labeled. \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 1: HAR Dataset Attributes}}
+\label{tab:har_dataset}
+\end{table}
+
+
+\section{Feature Description}
+
+The dataset contains \textbf{563 features}, derived from different sensor measurements related to human activity recognition. These features are computed from various sensor data types such as:
+
+\begin{multicols}{3}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Body Acceleration}
+    \item \textbf{Gravity Acceleration}
+    \item \textbf{Body Gyroscope}
+\end{itemize}
+\end{multicols}
+
+\noindent
+Each of these measurements is captured in different domains, including time, frequency, and angle, and further processed using the following statistical and signal processing techniques:
+
+\begin{itemize}
+    \item \textbf{Mean}: The average value of the signal.
+    \item \textbf{Standard Deviation (SD)}: Measures the spread of the data from the mean.
+    \item \textbf{Median Absolute Deviation (MAD)}: A measure of variability of the data.
+    \item \textbf{Maximum \& Minimum}: The highest and lowest value observed in the data.
+    \item \textbf{Simple Moving Average (SMA)}: A smoothing technique that calculates the average of a signal over a window of time, used to reduce noise and highlight trends.
+    \item \textbf{Energy}: The sum of the squared signal values, representing the signal's power.
+    \item \textbf{Interquartile Range (IQR)}: The range between the 25th and 75th percentiles of the data, representing the spread of the middle 50\%.
+    \item \textbf{Entropy}: A measure of randomness or disorder in the signal.
+    \item \textbf{Autoregression Coefficients}: Statistical parameters used for modeling time series data.
+\end{itemize}
+
+\noindent
+Each of these features is computed for the sensor signal components in the \textit{x}, \textit{y}, and \textit{z} axes, resulting in a total of 563 features. The combination of these features aids in classifying different human activities (e.g., walking, sitting, etc.) based on sensor measurements.
+
+\begin{itemize}
+    \item \textbf{No Missing Values}: There are no missing values in the dataset, ensuring that all records are complete.
+    \item \textbf{No Duplicate Values}: There are no duplicate rows, which helps maintain the integrity and uniqueness of each observation.
+    \item \textbf{All Columns are Numerical}: All features in the dataset are numerical, making them suitable for various statistical and machine learning analyses.
+\end{itemize}
+
+
+\section{Dimensionality Reduction Using PCA}
+
+The dataset with 563 features was standardized and applied PCA to reduce dimensionality.
+
+\subsection{Explained Variance}
+
+\begin{itemize}
+    \item To retain \textbf{80\%} of the variance: \textbf{26 principal components} are required.
+    \item To retain \textbf{90\%} of the variance: \textbf{63 principal components} are required.
+\end{itemize}
+
+\subsection{PC Eigen Values}
+
+The eigenvalues represent the amount of variance explained by each principal component. Below are the eigenvalues for the top 25 components:
+
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+PC 1 : 284.92 & PC 2 : 36.92 & PC 3 : 15.75 & PC 4 : 14.05 & PC 5 : 10.59 \\
+\hline
+PC 6 : 9.67 & PC 7 : 7.69 & PC 8 : 6.73 & PC 9 : 5.59 & PC 10 : 5.41 \\
+\hline
+PC 11 : 4.83 & PC 12 : 4.49 & PC 13 : 4.29 & PC 14 : 3.62 & PC 15 : 3.55 \\
+\hline
+PC 16 : 3.36 & PC 17 : 3.29 & PC 18 : 3.23 & PC 19 : 3.19 & PC 20 : 2.96 \\
+\hline
+PC 21 : 2.81 & PC 22 : 2.74 & PC 23 : 2.68 & PC 24 : 2.63 & PC 25 : 2.52 \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 2: Eigen-values of the top 25 components}}
+\label{tab:pc_values}
+\end{table}
+
+\begin{figure}[htp]
+    \centering
+    \includegraphics[width=\textwidth]{scree_plot.png}
+    \begin{center}
+    \vspace{-0.2cm}
+    \textit{Figure 1: Scree Plot showing explained variance for each component}
+    \end{center}
+
+    \includegraphics[width=\textwidth]{cumm_var.png}
+    \begin{center}
+    \vspace{-0.2cm}
+    \textit{Figure 2: Cumulative explained variance across principal components}
+    \end{center}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{pc_table.png}
+    \vspace{-0.2cm}
+    \textit{Table 3: Scree Plot showing explained variance for each component}
+\end{figure}
+
+
+\section{Visualizing Principal Components}
+
+\subsection{Principal Component 1}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=\textwidth]{pc1_hist.png}
+    \vspace{-0.2cm}
+    \textit{Figure 3: Histogram of PC1 with activity hue}
+\end{figure}
+
+\subsubsection*{Interpretation}
+
+From the histogram of the first principal component (PC1), we can observe a clear separation between motion and non-motion activities. The motion activities, such as:
+
+\vspace{2mm}
+\noindent
+\begin{minipage}[t]{3.5cm}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{WALKING}
+\end{itemize}
+\end{minipage}
+\begin{minipage}[t]{6cm}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{WALKING UPSTAIRS}
+\end{itemize}
+\end{minipage}
+\begin{minipage}[t]{8cm}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{WALKING DOWNSTAIRS}
+\end{itemize}
+\end{minipage}
+
+\vspace{2mm}
+\noindent
+are distinctly separated from the non-motion activities, which include:
+
+\vspace{-1mm}
+\begin{multicols}{3}
+\begin{itemize}[leftmargin=*]
+    \item \textbf{STANDING}
+    \item \textbf{LAYING}
+    \item \textbf{SITTING}
+\end{itemize}
+\end{multicols}
+
+\noindent
+This suggests that PC1 captures a significant amount of variance in the data related to movement or lack thereof. The clear separation in the histogram implies that the first principal component is highly effective in distinguishing between activities that involve motion (walking) and those that do not (standing, sitting, laying).\\
+
+\noindent
+\textbf{Conclusion:} PC1 is a crucial component for classifying these activities.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{pc1_1.png}
+        \textit{Figure 4}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{pc1_2.png}
+        \textit{Figure 5}
+    \end{minipage}
+\end{figure}
+
+\subsection{Principal Component 2}
+
+The principal components show that the standing activity is almost completely separated from other activities. This means Principal Component 2 (PC2) captures information that helps to distinguish between non-motion activities (like standing) and remaining activities (such as walking or climbing stairs).
+
+\begin{figure}[p] % 'p' forces the figure to appear on a separate float page
+    \centering
+    \includegraphics[width=\linewidth,height=0.95\textheight,keepaspectratio]{pc2_hist.png}
+    \textit{Figure 6: Histogram of PC2 with activity hue}
+\end{figure}
+
+\begin{figure}[p]
+    \centering
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{pc2_1.png}
+        \textit{Figure 7}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.49\textwidth}
+        \centering
+        \includegraphics[width=\linewidth,height=0.9\textheight,keepaspectratio]{pc2_2.png}
+        \textit{Figure 8}
+    \end{minipage}
+\end{figure}
+
+\subsection{PC1 and PC2 Feature Contribution Analysis}
+
+To understand which sensor measurements contribute most to the principal components, the proportions of features from each measurement type were compared between the entire dataset, PC1, and PC2.
+
+\vspace{3mm}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Measurement Type} & \textbf{Full Dataset (\%)} & \textbf{PC1 (\%)} & \textbf{PC2 (\%)} \\
+\hline
+Body Acceleration & 52.33 & 60.34 & 50.00 \\
+Body Gyroscope & 38.17 & 35.63 & 37.50 \\
+Gravity Acceleration & 9.50 & 4.02 & 12.50 \\
+\hline
+\end{tabular}
+\vspace{0.5em}
+\caption*{\textit{Table 4}}
+\end{table}
+
+\noindent
+\textbf{Interpretation:} PC1 is heavily influenced by \textbf{Body Acceleration}, highlighting its importance in distinguishing between motion and non-motion activities. In contrast, PC2 shows a relatively more balanced contribution, with a slight emphasis on \textbf{Gravity Acceleration} compared to the full dataset.
+
+\subsection{Other Principal Components}
+
+\subsubsection{PC4}
+\textbf{Distinguishes:} Standing vs. Sitting and Walking vs. Walking Upstairs.\\
+The distribution for these activities shows clear separation, forming well-shaped curves that are distinct from each other.
+
+\subsubsection{PC5}
+\textbf{Distinguishes:} Walking vs. Walking Downstairs.\\
+The data for these activities exhibits clear separation, with well-defined distributions that make it easy to distinguish between the two.
+
+\subsubsection{PC8}
+\textbf{Distinguishes:} Standing vs. Sitting.\\
+These two activities are well-separated, with their distributions forming nearly well-shaped curves that are far apart from each other. This indicates that the activities are easily distinguishable.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{other_pcs.png}
+        \vspace{-0.2cm}
+        \caption*{\textit{Figure 9: Histogram of PC 3 - 12 with activity hue}}
+    \end{minipage}
+    
+    \vspace{1em}
+    
+    \begin{minipage}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{pca_scatter.png}
+        \vspace{-0.2cm}
+        \caption*{\textit{Figure 10: PCA scatter plot with activity hue}}
+    \end{minipage}
+\end{figure}
+
+\section{Clustering of Activities}
+
+\subsection{Clustering with K-Means}
+
+To determine the optimal number of clusters for the PCA-transformed data, we employed the Elbow Method. This involved fitting K-Means clustering for a range of cluster values (1 to 100) and calculating the Within-Cluster Sum of Squares (WCSS) for each. The point at which the WCSS begins to diminish at a slower rate (the "elbow") indicates the optimal number of clusters.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{elbowk.png}
+    \caption*{\textit{Figure 11: Elbow Method plot to determine optimal number of clusters}}
+\end{figure}
+
+\noindent
+After identifying the optimal number of clusters, K-Means clustering was performed on the reduced dataset with the chosen number of clusters. The resulting cluster assignments were visualized in a 3D scatter plot using the first three principal components.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{3d_clus.png}
+    \caption*{\textit{Figure 12: 3D visualization of K-Means clustering based on the first three PCs}}
+\end{figure}
+
+\vspace{1em}
+
+\subsection{Hierarchical Clustering}
+
+We applied hierarchical clustering on the PCA-reduced dataset using various linkage methods: Single, Complete, Average, and Ward’s linkage. Each method computes the distance between clusters differently, affecting the resulting dendrogram structure.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dend_sing_link.png}
+    \caption*{\textit{Figure 13: Dendrogram using Single Linkage}}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dend_com_link.png}
+    \caption*{\textit{Figure 14: Dendrogram using Complete Linkage}}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dend_av_link.png}
+    \caption*{\textit{Figure 15: Dendrogram using Average Linkage}}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dend_ward_link.png}
+    \caption*{\textit{Figure 16: Dendrogram using Ward’s Linkage on Principal Components}}
+\end{figure}
+
+\newpage
+
+\noindent
+Cutting the dendrogram at a threshold of 750 revealed the following clusters:
+
+\begin{center}
+\begin{minipage}[t]{0.45\textwidth}
+\raggedright
+\textbf{Cluster 2:}\\
+\begin{itemize}
+    \item WALKING – 1226
+    \item WALKING\_UPSTAIRS – 1073
+    \item WALKING\_DOWNSTAIRS – 986
+    \item SITTING – 1
+\end{itemize}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\raggedright
+\textbf{Cluster 1:}\\
+\begin{itemize}
+    \item LAYING – 1407
+    \item STANDING – 1374
+    \item SITTING – 1285
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\vspace{1em}
+
+\noindent
+However, clustering on principal components lacked resolution in identifying minor activity variations. Hence, we applied Ward’s linkage on the complete dataset (excluding activity labels) to refine the grouping.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{dend_ward_last.png}
+    \caption*{\textit{Figure 17: Dendrogram using Ward’s Linkage on Full Feature Set}}
+\end{figure}
+
+\subsubsection*{Clustering Insights from Dendrogram Cuts}
+
+\textbf{Cut at threshold = 250:}  
+\begin{itemize}
+    \item \textbf{Cluster 1:} High-motion activities  
+    \item \textbf{Cluster 2:} Low-motion activities (e.g., Sitting, Standing)
+\end{itemize}
+
+\noindent
+\textbf{Cut at threshold = 150:}  
+At a finer level, a distinct third and fourth cluster emerge:
+
+\begin{center}
+% First row: Cluster 1 and Cluster 2
+\begin{minipage}[t]{0.45\textwidth}
+\raggedright
+\textbf{Cluster 1:}\\
+\begin{itemize}
+    \item WALKING\_UPSTAIRS – 841  
+    \item WALKING – 710  
+    \item WALKING\_DOWNSTAIRS – 62  
+    \item SITTING – 1  
+\end{itemize}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\raggedright
+\textbf{Cluster 2:}\\
+\begin{itemize}
+    \item WALKING\_DOWNSTAIRS – 924  
+    \item WALKING – 516  
+    \item WALKING\_UPSTAIRS – 232  
+\end{itemize}
+\end{minipage}
+
+\vspace{2em}
+
+% Second row: Cluster 3 and Cluster 4
+\begin{minipage}[t]{0.45\textwidth}
+\raggedright
+\textbf{Cluster 4:}\\
+\begin{itemize}
+    \item STANDING – 1374  
+    \item SITTING – 1277  
+    \item LAYING – 4  
+\end{itemize}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.45\textwidth}
+\raggedright
+\textbf{Cluster 3:}\\
+\begin{itemize}
+    \item LAYING – 1403  
+    \item SITTING – 8  
+\end{itemize}
+\end{minipage}
+\end{center}
+
+\vspace{1em}
+
+\noindent
+\textbf{Observation:}  
+Cluster 3 represents a clearly separated group corresponding to the \textbf{Lying} activity, indicating unique behavioral characteristics for this motion compared to others.
+
+\section{Model Fitting}
+
+\subsection{Motion vs. Non-Motion Classification using PC1}
+
+A binary label was created where:
+\begin{itemize}
+    \item \textbf{1} for activities: \texttt{WALKING}, \texttt{WALKING\_UPSTAIRS}, \texttt{WALKING\_DOWNSTAIRS}
+    \item \textbf{0} for all other activities
+\end{itemize}
+
+\noindent
+The PC1 component was used as the sole feature for model training and testing (80-20 split). Linear Discriminant Analysis (LDA) and Quadratic Discriminant Analysis (QDA) models were fitted. Results are summarized below.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{LDA}} \\
+\hline
+0 & 0.9951 & 0.9988 & 0.9970 \\
+\hline
+1 & 0.9985 & 0.9939 & 0.9962 \\
+\hline
+Macro Avg & 0.9968 & 0.9963 & 0.9965 \\
+\hline
+Weighted Avg & 0.9966 & 0.9966 & 0.9966 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.9966} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{QDA}} \\
+\hline
+0 & 1.0000 & 0.9829 & 0.9914 \\
+\hline
+1 & 0.9790 & 1.0000 & 0.9894 \\
+\hline
+Macro Avg & 0.9895 & 0.9914 & 0.9903 \\
+\hline
+Weighted Avg & 0.9906 & 0.9904 & 0.9904 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.9905} \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 5: Classification Report for Motion vs. Non-Motion using PC1}}
+\label{tab:motion_pc1}
+\end{table}
+
+\noindent
+We get accuracy \textbf{99.6\%} with \textbf{LDA} \& \textbf{99.05\%} with \textbf{QDA}
+
+\subsection{Standing vs All Classification using PC2}
+
+A binary label was created where:
+\begin{itemize}
+    \item \textbf{1} for activity: \texttt{STANDING}
+    \item \textbf{0} for all other activities
+\end{itemize}
+
+\noindent
+PC2 was used as the feature for model training and evaluation.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{LDA or QDA}} \\
+\hline
+0 & 0.8124 & 1.0000 & 0.8965 \\
+\hline
+1 & 1.0000 & 0.0000 & 0.0000 \\
+\hline
+Macro Avg & 0.9062 & 0.5000 & 0.4482 \\
+\hline
+Weighted Avg & 0.8476 & 0.8124 & 0.7283 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.8124} \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 6: Classification Report for Standing vs All using PC2}}
+\label{tab:motion_pc2}
+\end{table}
+
+\noindent
+We get same accuracy \textbf{81.24\%} with \textbf{LDA} \& \textbf{QDA}
+
+\subsection{Walking vs All Classification using PC4}
+
+\vspace{1em}
+
+A binary label was created where:
+\begin{itemize}
+    \item \textbf{1} for activity: \texttt{WALKING}
+    \item \textbf{0} for all other activities
+\end{itemize}
+
+\vspace{0.5em}
+
+\noindent
+PC4 was used as the sole feature for model training and testing (80–20 split). Linear Discriminant Analysis (LDA) and Quadratic Discriminant Analysis (QDA) models were fitted. Results are summarized below.
+
+\vspace{1.5em}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{LDA}} \\
+\hline
+0 & 0.8337 & 0.9951 & 0.9073 \\
+\hline
+1 & 0.4000 & 0.0162 & 0.0311 \\
+\hline
+Macro Avg & 0.6168 & 0.5056 & 0.4692 \\
+\hline
+Weighted Avg & 0.7609 & 0.8307 & 0.7601 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.8307} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{QDA}} \\
+\hline
+0 & 0.8359 & 0.9943 & 0.9082 \\
+\hline
+1 & 0.5333 & 0.0324 & 0.0611 \\
+\hline
+Macro Avg & 0.6846 & 0.5133 & 0.4846 \\
+\hline
+Weighted Avg & 0.7851 & 0.8328 & 0.7660 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.8328} \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 7: Classification Report for Walking vs All using PC4}}
+\label{tab:walking_pc4}
+\end{table}
+
+\vspace{1em}
+\noindent
+We get accuracy \textbf{83.07\%} with \textbf{LDA} \& \textbf{83.28\%} with \textbf{QDA}.
+
+\newpage
+
+\subsection{Walking Downstairs vs All Classification using PC5}
+
+\vspace{1em}
+
+A binary label was created where:
+\begin{itemize}
+    \item \textbf{1} for activity: \texttt{WALKING\_DOWNSTAIRS}
+    \item \textbf{0} for all other activities
+\end{itemize}
+
+\vspace{0.5em}
+\noindent
+PC5 was used as the sole feature for model training and testing (80–20 split). LDA and QDA models were fitted. Results are summarized below.
+
+\vspace{1.5em}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{LDA}} \\
+\hline
+0 & 0.8647 & 1.0000 & 0.9274 \\
+\hline
+1 & 1.0000 & 0.0388 & 0.0748 \\
+\hline
+Macro Avg & 0.9323 & 0.5194 & 0.5011 \\
+\hline
+Weighted Avg & 0.8836 & 0.8654 & 0.8080 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.8654} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{QDA}} \\
+\hline
+0 & 0.8605 & 1.0000 & 0.9250 \\
+\hline
+1 & 1.0000 & 0.0049 & 0.0097 \\
+\hline
+Macro Avg & 0.9303 & 0.5024 & 0.4674 \\
+\hline
+Weighted Avg & 0.8801 & 0.8606 & 0.7969 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.8606} \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 8: Classification Report for Walking Downstairs vs All using PC5}}
+\label{tab:walkdown_pc5}
+\end{table}
+
+\vspace{1em}
+\noindent
+We get accuracy \textbf{86.54\%} with \textbf{LDA} \& \textbf{86.06\%} with \textbf{QDA}.
+
+\newpage
+
+\subsection{Model Performance using Top 26 Principal Components}
+
+\vspace{1em}
+
+Label encoding was applied to the activity labels, and the first 26 principal components (PC1–PC26) were used as features for multiclass classification. Linear Discriminant Analysis (LDA) and Quadratic Discriminant Analysis (QDA) models were trained and tested on an 80–20 split. Results are shown below.
+
+\vspace{1.5em}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|c|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{LDA}} \\
+\hline
+0 & 0.9752 & 0.9821 & 0.9786 \\
+\hline
+1 & 0.9330 & 0.6908 & 0.7939 \\
+\hline
+2 & 0.7697 & 0.9565 & 0.8530 \\
+\hline
+3 & 0.9059 & 0.9352 & 0.9203 \\
+\hline
+4 & 0.9665 & 0.8398 & 0.8987 \\
+\hline
+5 & 0.8440 & 0.9200 & 0.8804 \\
+\hline
+Macro Avg & 0.8990 & 0.8874 & 0.8875 \\
+\hline
+Weighted Avg & 0.8984 & 0.8892 & 0.8878 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.8892} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{QDA}} \\
+\hline
+0 & 0.9964 & 0.9821 & 0.9892 \\
+\hline
+1 & 0.9187 & 0.7328 & 0.8153 \\
+\hline
+2 & 0.7909 & 0.9457 & 0.8614 \\
+\hline
+3 & 0.9787 & 0.9312 & 0.9544 \\
+\hline
+4 & 0.9268 & 0.9223 & 0.9246 \\
+\hline
+5 & 0.8750 & 0.9450 & 0.9087 \\
+\hline
+Macro Avg & 0.9144 & 0.9099 & 0.9089 \\
+\hline
+Weighted Avg & 0.9148 & 0.9089 & 0.9084 \\
+\hline
+Accuracy & \multicolumn{3}{c|}{0.9089} \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 9: Classification Report for Top 26 Principal Components}}
+\label{tab:top26_pcs}
+\end{table}
+
+\vspace{1em}
+\noindent
+We achieve accuracy \textbf{88.92\%} with \textbf{LDA} and \textbf{90.89\%} with \textbf{QDA}.
+
+\newpage
+
+\subsection{Model Performance on Full Dataset}
+
+\vspace{1em}
+
+All original features (no PCA) were used for multiclass classification of the encoded activities. LDA and QDA models were trained and tested on an 80–20 split. Results follow.
+
+\vspace{1.5em}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Class} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{LDA}} \\
+\hline
+LAYING               & 0.9964 & 1.0000 & 0.9982 \\
+\hline
+SITTING              & 0.9432 & 0.9504 & 0.9468 \\
+\hline
+STANDING             & 0.9560 & 0.9457 & 0.9508 \\
+\hline
+WALKING              & 1.0000 & 0.9919 & 0.9959 \\
+\hline
+WALKING\_DOWNSTAIRS  & 1.0000 & 0.9854 & 0.9927 \\
+\hline
+WALKING\_UPSTAIRS    & 0.9756 & 1.0000 & 0.9877 \\
+\hline
+Macro Avg            & 0.9785 & 0.9789 & 0.9787 \\
+\hline
+Weighted Avg         & 0.9776 & 0.9776 & 0.9776 \\
+\hline
+Accuracy             & \multicolumn{3}{c|}{0.9776} \\
+\hline
+\multicolumn{4}{|c|}{\textbf{QDA}} \\
+\hline
+LAYING               & 1.0000 & 0.9893 & 0.9946 \\
+\hline
+SITTING              & 0.8496 & 0.8626 & 0.8561 \\
+\hline
+STANDING             & 0.8937 & 0.8224 & 0.8566 \\
+\hline
+WALKING              & 0.9640 & 0.9757 & 0.9698 \\
+\hline
+WALKING\_DOWNSTAIRS  & 0.9531 & 0.9854 & 0.9690 \\
+\hline
+WALKING\_UPSTAIRS    & 0.9194 & 0.9700 & 0.9440 \\
+\hline
+Macro Avg            & 0.9300 & 0.9343 & 0.9317 \\
+\hline
+Weighted Avg         & 0.9297 & 0.9300 & 0.9294 \\
+\hline
+Accuracy             & \multicolumn{3}{c|}{0.9300} \\
+\hline
+\end{tabular}
+\caption*{\textit{Table 10: Classification Report for Full Feature Set}}
+\label{tab:full_dataset}
+\end{table}
+
+\vspace{1em}
+\noindent
+We achieve accuracy \textbf{97.76\%} with \textbf{LDA} and \textbf{93.30\%} with \textbf{QDA}.
+
+\newpage
+
+\section{Conclusion}
+
+In this analysis of the IoT dataset with 563 features, we followed a structured approach to reduce dimensionality and improve the clarity of clustering results. Here's a summary of the steps and insights:
+
+\subsection{Dimensionality Reduction (PCA)}
+To handle the high number of features and reduce redundancy, we applied Principal Component Analysis (PCA). PCA helped us reduce the number of features from 563 to 62, retaining the most important information while discarding redundant features.
+
+\subsection{Clustering with Hierarchical Clustering (Ward's Distance)}
+We performed hierarchical clustering using Ward's distance. This yielded meaningful and distinct clusters, clearly separating activities such as motion vs. non-motion, standing, and walking.
+
+\subsection{Linear and Quadratic Discriminant Analysis (LDA \& QDA)}
+LDA and QDA were applied to different principal components to assess classification performance. Both models helped evaluate how well the reduced features could distinguish between different activity types.
+
+\begin{table}[H]
+\renewcommand{\arraystretch}{1.3}
+\noindent\makebox[\textwidth][l]{%
+\hspace{-0.5cm}%
+\begin{tabular}{|>{\centering\arraybackslash}p{2.5cm}|
+                >{\centering\arraybackslash}p{6cm}|
+                >{\centering\arraybackslash}p{4cm}|
+                >{\centering\arraybackslash}p{4.1cm}|}
+\hline
+\textbf{PCs} & \textbf{Classification Task} & \textbf{LDA Accuracy (\%)} & \textbf{QDA Accuracy (\%)} \\
+\hline
+PC1         & Motion vs. Non-motion                         & 99.60 & 99.05 \\
+PC2         & Standing vs. Non-standing                     & 81.24 & 81.24 \\
+PC4         & Walking vs. Non-walking                       & 83.07 & 83.28 \\
+PC4         & Sitting vs. Non-sitting                       & 82.19 & 82.19 \\
+PC5         & Walking Downstairs vs. Non-walking Downstairs & 86.56 & 86.06 \\
+Top 26 PCs  & Multiclassification (All Classes)             & 88.92 & 90.89 \\
+Full Data   & Multiclassification (All Classes)             & 97.76 & 93.30 \\
+\hline
+\end{tabular}}
+\caption*{\textit{Table 11: LDA and QDA Accuracy Summary for Different Classification Tasks}}
+\label{tab:lda_qda_accuracy}
+\end{table}
+
+\bigskip
+\begin{center}
+\emph{— End of Report —}
+\end{center}
+
+\end{document}
